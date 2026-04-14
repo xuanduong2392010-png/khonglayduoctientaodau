@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thách Đấu Xuân Dương - Final Version</title>
+    <style>
+        body {
+            background: #0f0c29;
+            background: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            overflow: hidden;
+            user-select: none;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #stats {
+            font-size: 26px;
+            margin-bottom: 15px;
+            color: #00d2ff;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0,210,255,0.5);
+        }
+        /* Fix lỗi ăn gian: Cố định kích thước vùng chơi */
+        #game-box {
+            width: 800px; 
+            height: 500px;
+            max-width: 95vw;
+            max-height: 65vh;
+            background: rgba(0, 0, 0, 0.4);
+            border: 3px solid #00d2ff;
+            border-radius: 20px;
+            position: relative;
+            cursor: crosshair;
+            box-shadow: 0 0 30px rgba(0,210,255,0.3);
+            overflow: hidden;
+        }
+        #target {
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle, #ff4757, #ff6b81);
+            border-radius: 50%;
+            position: absolute;
+            display: none;
+            box-shadow: 0 0 20px #ff4757;
+            touch-action: none; /* Quan trọng để mượt trên điện thoại */
+        }
+        #btn-start {
+            padding: 15px 60px;
+            font-size: 22px;
+            background: #2ed573;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-weight: bold;
+            box-shadow: 0 0 15px #2ed573;
+            transition: 0.3s;
+        }
+        #btn-start:hover { transform: scale(1.1); background: #26af5f; }
+
+        #result-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stats">
+        Mục tiêu: <span id="score">0</span> | Thời gian: <span id="time">30</span>s
+    </div>
+
+    <div id="game-box">
+        <div id="target"></div>
+        
+        <div id="result-screen">
+            <h1 style="color: #ff4757; font-size: 45px; margin: 0;">HẾT GIỜ</h1>
+            <h2 id="msg-score" style="font-size: 32px; margin: 20px 0;">Kết quả: 0</h2>
+            <h3 id="msg-rank" style="color: #f1c40f; font-size: 28px; margin-bottom: 30px;">Danh hiệu</h3>
+            <button onclick="location.reload()" style="padding:15px 40px; cursor:pointer; font-weight:bold; border-radius:10px; border:none; font-size: 18px;">Chơi lại</button>
+        </div>
+    </div>
+
+    <button id="btn-start" onclick="startGame()">VÀO VIỆC!</button>
+
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let isStarted = false;
+        const target = document.getElementById('target');
+        const box = document.getElementById('game-box');
+
+        function startGame() {
+            if(isStarted) return;
+            isStarted = true;
+            score = 0;
+            timeLeft = 30;
+            document.getElementById('btn-start').style.display = 'none';
+            target.style.display = 'block';
+            
+            moveTarget();
+            
+            let timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('time').innerText = timeLeft;
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function moveTarget() {
+            // Lấy kích thước vùng chơi thực tế để mục tiêu không bị bay ra ngoài
+            let maxX = box.clientWidth - 50;
+            let maxY = box.clientHeight - 50;
+            
+            let randomX = Math.floor(Math.random() * maxX);
+            let randomY = Math.floor(Math.random() * maxY);
+            
+            target.style.left = randomX + "px";
+            target.style.top = randomY + "px";
+        }
+
+        // Dùng pointerdown hỗ trợ tốt nhất cho cả chuột và màn hình cảm ứng
+        target.addEventListener('pointerdown', (e) => {
+            if(!isStarted) return;
+            score++;
+            document.getElementById('score').innerText = score;
+            moveTarget();
+        });
+
+        function showResult() {
+            isStarted = false;
+            target.style.display = 'none';
+            const screen = document.getElementById('result-screen');
+            const rank = document.getElementById('msg-rank');
+            screen.style.display = 'flex';
+            document.getElementById('msg-score').innerText = "Bạn đã hạ được: " + score;
+
+            // Cập nhật các mức điểm theo yêu cầu mới nhất của Dương
+            if (score <= 20) {
+                rank.innerText = "Gà thế 😂";
+            } else if (score <= 35) {
+                rank.innerText = "Nonnnn vaicuc 👶";
+            } else if (score <= 50) {
+                rank.innerText = "Cũng có trình đấy 😏";
+            } else if (score <= 60) {
+                rank.innerText = "Mai gặp Dương nhận 5k 💵";
+            } else if (score <= 100) {
+                rank.innerText = "Mai gặp Dương nhận 10k 💸";
+            } else {
+                // Trên 100 cái (Gần như không thể với người thường)
+                rank.innerText = "Thần thánh rồi, gặp Dương nhận 50k! 👑";
+            }
+        }
+    </script>
+</body>
+</html>
